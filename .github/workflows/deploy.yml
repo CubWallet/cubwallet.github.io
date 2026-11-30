@@ -1,0 +1,89 @@
+name: Deploy cubwallet.github.io
+
+# The site = this repo's landing page (site/) + builds from the public extension repo:
+#   /            landing page (site/)
+#   /trade/      CubWallet Trade   (CubWallet/cubwallet-extension: apps/trade, built with TRADE_BASE=/trade/)
+#   /test-dapp/  dApp test page    (CubWallet/cubwallet-extension: examples/dapp-test)
+# No secrets needed: the extension repo is public and is checked out read-only. Triggers:
+#   push to main here, manual run (Actions → Run workflow), and a schedule that rebuilds only when
+#   the extension repo's main moved since the last deploy (compares with /version.json on the live site).
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: 'cubwallet-extension ref to build (branch, tag or sha)'
+        default: main
+  schedule:
+    - cron: '7,37 * * * *'
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+env:
+  EXT_REPO: CubWallet/cubwallet-extension
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.c.outputs.deploy }}
+      sha: ${{ steps.c.outputs.sha }}
+    steps:
+      - id: c
+        run: |
+          REF="${{ github.event.inputs.ref || 'main' }}"
+          SHA=$(git ls-remote "https://github.com/${EXT_REPO}.git" "$REF" "refs/tags/$REF" | head -1 | cut -f1)
+          [ -z "$SHA" ] && SHA="$REF"   # a raw sha
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          LIVE=$(curl -fsSL "https://cubwallet.github.io/version.json" 2>/dev/null | sed -n 's/.*"extension_sha": *"\([0-9a-f]*\)".*/\1/p' || true)
+          if [ "${{ github.event_name }}" != "schedule" ] || [ "$LIVE" != "$SHA" ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"; else echo "deploy=false" >> "$GITHUB_OUTPUT"; fi
+          echo "extension $REF = $SHA, live = ${LIVE:-none}"
+
+  deploy:
+    needs: check
+    if: needs.check.outputs.deploy == 'true'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ env.EXT_REPO }}
+          ref: ${{ needs.check.outputs.sha }}
+          path: ext
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: ext/package-lock.json
+      - name: Build CubWallet Trade (served at /trade/)
+        working-directory: ext
+        run: |
+          npm ci
+          npm run trade:build
+        env:
+          TRADE_BASE: /trade/
+      - name: Assemble site
+        run: |
+          mkdir -p _site/trade _site/test-dapp
+          cp -r site/. _site/
+          cp -r ext/examples/dapp-test/. _site/test-dapp/
+          cp -r ext/apps/trade/dist/. _site/trade/
+          printf '{"extension_repo":"%s","extension_sha":"%s","site_sha":"%s","built_at":"%s"}\n' "$EXT_REPO" "${{ needs.check.outputs.sha }}" "$GITHUB_SHA" "$(date -u +%FT%TZ)" > _site/version.json
+          touch _site/.nojekyll
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4

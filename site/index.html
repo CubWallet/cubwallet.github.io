@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; base-uri 'self'; form-action 'none'">
+<title>CubWallet · 小熊钱包</title>
+<meta name="description" content="CubWallet(小熊钱包):BitShares 浏览器扩展钱包。CubWallet is a BitShares browser extension wallet.">
+<link rel="icon" href="favicon.png">
+<style>
+  :root { --bg:#0e0f13; --bg2:#16181e; --bg3:#1f222a; --fg:#eceef3; --muted:#9aa1ae; --line:#262a33; --accent:#7c8cff; --accent2:#5b6cf0; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: radial-gradient(1200px 600px at 70% -10%, #23284a 0%, transparent 60%), var(--bg); color:var(--fg); min-height:100vh; }
+  header { display:flex; align-items:center; gap:12px; padding:18px 28px; max-width:1100px; margin:0 auto; }
+  header img { width:34px; height:34px; border-radius:9px; }
+  header b { font-size:18px; } header .sp { flex:1; }
+  header a, .lang { color:var(--muted); text-decoration:none; font-size:14px; margin-left:18px; background:none; border:none; cursor:pointer; }
+  header a:hover, .lang:hover { color:var(--fg); }
+  main { max-width:1100px; margin:0 auto; padding:48px 28px 24px; }
+  .hero { display:grid; grid-template-columns: 1.2fr .8fr; gap:40px; align-items:center; }
+  h1 { font-size:52px; line-height:1.1; margin:0 0 14px; letter-spacing:-.5px; }
+  h1 span { color:var(--accent); }
+  .lead { font-size:18px; color:var(--muted); line-height:1.6; margin:0 0 28px; max-width:560px; }
+  .btns { display:flex; gap:12px; flex-wrap:wrap; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:12px; text-decoration:none; font-weight:600; font-size:15px; border:1px solid var(--line); color:var(--fg); background:var(--bg3); }
+  .btn.primary { background:linear-gradient(180deg,var(--accent),var(--accent2)); border-color:transparent; color:#fff; }
+  .btn:hover { filter:brightness(1.1); }
+  .logo-big { width:100%; max-width:340px; justify-self:center; border-radius:48px; box-shadow:0 30px 80px rgba(80,90,200,.35); }
+  .cards { display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-top:64px; }
+  .card { background:var(--bg2); border:1px solid var(--line); border-radius:16px; padding:22px; text-decoration:none; color:var(--fg); display:block; }
+  .card:hover { border-color:#3a4060; }
+  .card h3 { margin:0 0 8px; font-size:17px; } .card p { margin:0; color:var(--muted); font-size:14px; line-height:1.55; }
+  .card .go { margin-top:14px; color:var(--accent); font-size:14px; font-weight:600; }
+  .facts { display:flex; gap:28px; flex-wrap:wrap; margin-top:44px; color:var(--muted); font-size:14px; }
+  .facts b { color:var(--fg); }
+  footer { max-width:1100px; margin:40px auto 0; padding:22px 28px 36px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); display:flex; gap:18px; flex-wrap:wrap; }
+  footer a { color:var(--muted); }
+  [data-en] { display:none; } html[lang=en] [data-zh] { display:none; } html[lang=en] [data-en] { display:revert; }
+  @media (max-width: 820px) { .hero { grid-template-columns:1fr; } .cards { grid-template-columns:1fr; } h1 { font-size:38px; } .logo-big { max-width:200px; } }
+</style>
+</head>
+<body>
+<header>
+  <img src="logo.png" alt="">
+  <b>CubWallet <span data-zh>· 小熊钱包</span></b>
+  <span class="sp"></span>
+  <a href="trade/"><span data-zh>交易</span><span data-en>Trade</span></a>
+  <a href="test-dapp/"><span data-zh>dApp 测试页</span><span data-en>Test dApp</span></a>
+  <a href="https://github.com/CubWallet/cubwallet-extension">GitHub</a>
+  <button class="lang" id="lang" type="button">EN</button>
+</header>
+<main>
+  <section class="hero">
+    <div>
+      <h1><span data-zh>小熊钱包</span><span data-en>CubWallet</span><br><span data-zh style="color:var(--fg)">BitShares 浏览器钱包</span><span data-en style="color:var(--fg)">for BitShares</span></h1>
+      <p class="lead">
+        <span data-zh>开源的 BitShares Chrome 扩展钱包:转账、流动池兑换、限价挂单、投票、提案和多签。私钥只保存在你的浏览器里,网页通过钱包确认和签名。</span>
+        <span data-en>An open-source BitShares wallet for Chrome: transfers, liquidity-pool swaps, limit orders, voting, proposals and multisig. Keys stay in your browser; websites ask the wallet to confirm and sign.</span>
+      </p>
+      <div class="btns">
+        <a class="btn primary" href="https://github.com/CubWallet/cubwallet-extension/releases/latest"><span data-zh>下载扩展</span><span data-en>Download</span></a>
+        <a class="btn" href="trade/"><span data-zh>打开 CubWallet Trade</span><span data-en>Open CubWallet Trade</span></a>
+      </div>
+      <div class="facts">
+        <span><b>MV3</b> Chrome</span><span><b>LavaMoat</b> / SES</span><span><span data-zh>只连 BitShares 主网 / 测试网</span><span data-en>BitShares mainnet / testnet</span></span>
+      </div>
+    </div>
+    <img class="logo-big" src="logo.png" alt="CubWallet">
+  </section>
+  <section class="cards">
+    <a class="card" href="trade/">
+      <h3>CubWallet Trade</h3>
+      <p data-zh>行情、K 线、盘口、流动池兑换、限价单和资产页。所有交易都由钱包签名,网页不接触私钥。</p>
+      <p data-en>Markets, charts, order books, pool swaps, limit orders and portfolio. Every trade is signed in the wallet; the site never sees keys.</p>
+      <div class="go">trade/ →</div>
+    </a>
+    <a class="card" href="test-dapp/">
+      <h3><span data-zh>dApp 测试页</span><span data-en>Test dApp</span></h3>
+      <p data-zh>给开发者:连接钱包、读取账户、构造并签名各种 BitShares 操作,用来测试 dApp 接口。</p>
+      <p data-en>For developers: connect, read accounts, and build and sign BitShares operations to exercise the dApp provider API.</p>
+      <div class="go">test-dapp/ →</div>
+    </a>
+    <a class="card" href="https://github.com/CubWallet/cubwallet-extension">
+      <h3><span data-zh>源代码</span><span data-en>Source code</span></h3>
+      <p data-zh>TypeScript + React,开源。资产上架和问题反馈请在 GitHub 提交。</p>
+      <p data-en>TypeScript + React, open source. Asset listings and issues go through GitHub.</p>
+      <div class="go">CubWallet/cubwallet-extension →</div>
+    </a>
+  </section>
+</main>
+<footer>
+  <span>© CubWallet</span>
+  <a href="https://github.com/CubWallet">github.com/CubWallet</a>
+  <a href="https://github.com/CubWallet/cubwallet-extension/releases">Releases</a>
+  <span id="ver"></span>
+</footer>
+<script>
+  (function () {
+    var k = 'cub-site-lang', h = document.documentElement, b = document.getElementById('lang');
+    function set(l) { h.lang = l === 'en' ? 'en' : 'zh-CN'; b.textContent = l === 'en' ? '中文' : 'EN'; try { localStorage.setItem(k, l); } catch (e) {} }
+    var saved = null; try { saved = localStorage.getItem(k); } catch (e) {}
+    set(saved || ((navigator.language || '').toLowerCase().indexOf('en') === 0 ? 'en' : 'zh'));
+    b.onclick = function () { set(h.lang === 'en' ? 'zh' : 'en'); };
+    fetch('version.json').then(function (r) { return r.json(); }).then(function (v) { document.getElementById('ver').textContent = 'build ' + String(v.extension_sha || '').slice(0, 7); }).catch(function () {});
+  })();
+</script>
+</body>
+</html>

@@ -14,7 +14,7 @@ on:
     inputs:
       ref:
         description: 'cubwallet-extension ref to build (branch, tag or sha)'
-        default: rebrand-cubwallet   # TEMPORARY, back to main after the merge
+        default: main
   schedule:
     - cron: '7,37 * * * *'
 
@@ -29,9 +29,8 @@ concurrency:
 
 env:
   EXT_REPO: CubWallet/cubwallet-extension
-  # TEMPORARY: build from the rebrand branch so the live site shows the CubWallet names before the merge.
-  # After rebrand-cubwallet is merged into main, set this back to `main` (and the dispatch default below), then redeploy.
-  DEFAULT_REF: rebrand-cubwallet
+  # Extension ref built by push and schedule runs (a manual run can pick another branch, tag or sha).
+  DEFAULT_REF: main
 
 jobs:
   check:

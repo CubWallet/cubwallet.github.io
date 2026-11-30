@@ -4,6 +4,7 @@ name: Deploy cubwallet.github.io
 #   /            landing page (site/)
 #   /trade/      CubWallet Trade   (CubWallet/cubwallet-extension: apps/trade, built with TRADE_BASE=/trade/)
 #   /test-dapp/  dApp test page    (CubWallet/cubwallet-extension: examples/dapp-test)
+#   /docs/       developer docs     (CubWallet/cubwallet-extension: docs/, npm run docs:build)
 # No secrets needed: the extension repo is public and is checked out read-only. Triggers:
 #   push to main here, manual run (Actions → Run workflow), and a schedule that rebuilds only when
 #   the extension repo's DEFAULT_REF (normally main) moved since the last deploy (compares with /version.json on the live site).
@@ -30,7 +31,9 @@ concurrency:
 env:
   EXT_REPO: CubWallet/cubwallet-extension
   # Extension ref built by push and schedule runs (a manual run can pick another branch, tag or sha).
-  DEFAULT_REF: main
+  # TEMPORARY: point at cubwallet-extension/dev-docs so /docs/ and the completed test dApp
+  # are visible before that branch is merged. Revert to main when the user says 发.
+  DEFAULT_REF: dev-docs
 
 jobs:
   check:
@@ -76,12 +79,21 @@ jobs:
           npm run trade:build
         env:
           TRADE_BASE: /trade/
+      - name: Build developer docs
+        working-directory: ext
+        run: |
+          if node -e "process.exit(require('./package.json').scripts['docs:build'] ? 0 : 1)"; then
+            npm run docs:build
+          else
+            echo "no docs:build on this ref, skipping"
+          fi
       - name: Assemble site
         run: |
-          mkdir -p _site/trade _site/test-dapp
+          mkdir -p _site/trade _site/test-dapp _site/docs
           cp -r site/. _site/
           cp -r ext/examples/dapp-test/. _site/test-dapp/
           cp -r ext/apps/trade/dist/. _site/trade/
+          if [ -d ext/docs-dist ]; then cp -r ext/docs-dist/. _site/docs/; fi
           printf '{"extension_repo":"%s","extension_ref":"%s","extension_sha":"%s","site_sha":"%s","built_at":"%s"}\n' "$EXT_REPO" "${{ needs.check.outputs.ref }}" "${{ needs.check.outputs.sha }}" "$GITHUB_SHA" "$(date -u +%FT%TZ)" > _site/version.json
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5

@@ -6,7 +6,7 @@ name: Deploy cubwallet.github.io
 #   /test-dapp/  dApp test page    (CubWallet/cubwallet-extension: examples/dapp-test)
 # No secrets needed: the extension repo is public and is checked out read-only. Triggers:
 #   push to main here, manual run (Actions → Run workflow), and a schedule that rebuilds only when
-#   the extension repo's main moved since the last deploy (compares with /version.json on the live site).
+#   the extension repo's DEFAULT_REF (normally main) moved since the last deploy (compares with /version.json on the live site).
 on:
   push:
     branches: [main]
@@ -14,7 +14,7 @@ on:
     inputs:
       ref:
         description: 'cubwallet-extension ref to build (branch, tag or sha)'
-        default: main
+        default: rebrand-cubwallet   # TEMPORARY, back to main after the merge
   schedule:
     - cron: '7,37 * * * *'
 
@@ -29,6 +29,9 @@ concurrency:
 
 env:
   EXT_REPO: CubWallet/cubwallet-extension
+  # TEMPORARY: build from the rebrand branch so the live site shows the CubWallet names before the merge.
+  # After rebrand-cubwallet is merged into main, set this back to `main` (and the dispatch default below), then redeploy.
+  DEFAULT_REF: rebrand-cubwallet
 
 jobs:
   check:
@@ -36,13 +39,14 @@ jobs:
     outputs:
       deploy: ${{ steps.c.outputs.deploy }}
       sha: ${{ steps.c.outputs.sha }}
+      ref: ${{ steps.c.outputs.ref }}
     steps:
       - id: c
         run: |
-          REF="${{ github.event.inputs.ref || 'main' }}"
+          REF="${{ github.event.inputs.ref || env.DEFAULT_REF }}"
           SHA=$(git ls-remote "https://github.com/${EXT_REPO}.git" "$REF" "refs/tags/$REF" | head -1 | cut -f1)
           [ -z "$SHA" ] && SHA="$REF"   # a raw sha
-          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"; echo "ref=$REF" >> "$GITHUB_OUTPUT"
           LIVE=$(curl -fsSL "https://cubwallet.github.io/version.json" 2>/dev/null | sed -n 's/.*"extension_sha": *"\([0-9a-f]*\)".*/\1/p' || true)
           if [ "${{ github.event_name }}" != "schedule" ] || [ "$LIVE" != "$SHA" ]; then echo "deploy=true" >> "$GITHUB_OUTPUT"; else echo "deploy=false" >> "$GITHUB_OUTPUT"; fi
           echo "extension $REF = $SHA, live = ${LIVE:-none}"
@@ -79,7 +83,7 @@ jobs:
           cp -r site/. _site/
           cp -r ext/examples/dapp-test/. _site/test-dapp/
           cp -r ext/apps/trade/dist/. _site/trade/
-          printf '{"extension_repo":"%s","extension_sha":"%s","site_sha":"%s","built_at":"%s"}\n' "$EXT_REPO" "${{ needs.check.outputs.sha }}" "$GITHUB_SHA" "$(date -u +%FT%TZ)" > _site/version.json
+          printf '{"extension_repo":"%s","extension_ref":"%s","extension_sha":"%s","site_sha":"%s","built_at":"%s"}\n' "$EXT_REPO" "${{ needs.check.outputs.ref }}" "${{ needs.check.outputs.sha }}" "$GITHUB_SHA" "$(date -u +%FT%TZ)" > _site/version.json
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

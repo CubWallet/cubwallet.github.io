@@ -31,9 +31,7 @@ concurrency:
 env:
   EXT_REPO: CubWallet/cubwallet-extension
   # Extension ref built by push and schedule runs (a manual run can pick another branch, tag or sha).
-  # TEMPORARY: point at cubwallet-extension/dev-docs so /docs/ and the completed test dApp
-  # are visible before that branch is merged. Revert to main when the user says 发.
-  DEFAULT_REF: dev-docs
+  DEFAULT_REF: main
 
 jobs:
   check:

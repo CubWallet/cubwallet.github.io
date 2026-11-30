@@ -20,6 +20,4 @@ Website of [CubWallet · 小熊钱包](https://github.com/CubWallet/cubwallet-ex
 - **Schedule** every 30 min → rebuilds only if the extension repo's `DEFAULT_REF` moved since the live `version.json`.
   So a change on that ref is live within ~30 minutes, or immediately with a manual run.
 
-> **TEMPORARY:** `DEFAULT_REF` is currently `dev-docs` so the new developer docs and the completed test dApp can go live before that branch is merged. Set it back to `main` when the extension branch is released.
-
 Note: GitHub disables scheduled workflows after 60 days without activity in this repo; re-enable in the Actions tab (or push any commit).

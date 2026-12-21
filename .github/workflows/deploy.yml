@@ -4,6 +4,7 @@ name: Deploy cubwallet.github.io
 #   /            landing page (site/)
 #   /trade/      CubWallet Trade   (CubWallet/cubwallet-extension: apps/trade, built with TRADE_BASE=/trade/)
 #   /p2p/        CubWallet P2P     (CubWallet/cubwallet-extension: apps/p2p, built with P2P_BASE=/p2p/)
+#   /safe/       CubWallet Safe    (CubWallet/cubwallet-extension: apps/safe, built with SAFE_BASE=/safe/)
 #   /test-dapp/  dApp test page    (CubWallet/cubwallet-extension: examples/dapp-test)
 #   /docs/       developer docs     (CubWallet/cubwallet-extension: docs/, npm run docs:build)
 # No secrets needed: the extension repo is public and is checked out read-only. Triggers:
@@ -83,6 +84,17 @@ jobs:
         run: npm run p2p:build
         env:
           P2P_BASE: /p2p/
+      - name: Build CubWallet Safe (served at /safe/)
+        working-directory: ext
+        run: |
+          if [ -d apps/safe ] && node -e "process.exit(require('./package.json').scripts['safe:build'] ? 0 : 1)"; then
+            npm run safe:build
+          else
+            echo "no apps/safe or safe:build on this ref, skipping"
+          fi
+        env:
+          SAFE_BASE: /safe/
+          VITE_SAFE_QUEUE_URL: https://safe-api.bitface.date
       - name: Build developer docs
         working-directory: ext
         run: |
@@ -93,11 +105,12 @@ jobs:
           fi
       - name: Assemble site
         run: |
-          mkdir -p _site/trade _site/p2p _site/test-dapp _site/docs
+          mkdir -p _site/trade _site/p2p _site/safe _site/test-dapp _site/docs
           cp -r site/. _site/
           cp -r ext/examples/dapp-test/. _site/test-dapp/
           cp -r ext/apps/trade/dist/. _site/trade/
           cp -r ext/apps/p2p/dist/. _site/p2p/
+          if [ -d ext/apps/safe/dist ]; then cp -r ext/apps/safe/dist/. _site/safe/; fi
           if [ -d ext/docs-dist ]; then cp -r ext/docs-dist/. _site/docs/; fi
           printf '{"extension_repo":"%s","extension_ref":"%s","extension_sha":"%s","site_sha":"%s","built_at":"%s"}\n' "$EXT_REPO" "${{ needs.check.outputs.ref }}" "${{ needs.check.outputs.sha }}" "$GITHUB_SHA" "$(date -u +%FT%TZ)" > _site/version.json
           touch _site/.nojekyll

@@ -7,6 +7,7 @@ Website of [CubWallet · 小熊钱包](https://github.com/CubWallet/cubwallet-ex
 | `/` | Landing page | `site/` in this repo |
 | `/trade/` | CubWallet Trade (trading web app) | `apps/trade` in CubWallet/cubwallet-extension |
 | `/p2p/` | CubWallet P2P (fiat P2P web app) | `apps/p2p` in CubWallet/cubwallet-extension |
+| `/safe/` | CubWallet Safe (off-chain multisig collaboration page) | `apps/safe` in CubWallet/cubwallet-extension, built with `npm run safe:build` |
 | `/test-dapp/` | dApp test page for the wallet's provider API (same idea as MetaMask's test-dapp) | `examples/dapp-test` in CubWallet/cubwallet-extension |
 | `/docs/` | Developer docs (Chinese + English) | `docs/` in CubWallet/cubwallet-extension, built with `npm run docs:build` |
 | `/version.json` | Which extension ref and commit the live site was built from | generated |
@@ -14,7 +15,9 @@ Website of [CubWallet · 小熊钱包](https://github.com/CubWallet/cubwallet-ex
 ## How it deploys
 
 `.github/workflows/deploy.yml` checks out the **public** extension repo read-only, builds the trade app with
-`TRADE_BASE=/trade/` and the P2P app with `P2P_BASE=/p2p/`, assembles `_site/` and deploys it with GitHub Pages (Actions). No secrets or deploy keys.
+`TRADE_BASE=/trade/`, the P2P app with `P2P_BASE=/p2p/`, and the Safe app with `SAFE_BASE=/safe/` and
+`VITE_SAFE_QUEUE_URL=https://safe-api.bitface.date`, assembles `_site/` and deploys it with GitHub Pages (Actions). No secrets or deploy keys.
+If the extension ref has no `apps/safe` or `safe:build`, that step is skipped.
 
 - **Push** to `main` here → deploy.
 - **Actions → Deploy cubwallet.github.io → Run workflow** → deploy (optionally pick an extension branch/tag/sha).

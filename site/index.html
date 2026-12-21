@@ -11,10 +11,10 @@
   :root { --bg:#0e0f13; --bg2:#16181e; --bg3:#1f222a; --fg:#eceef3; --muted:#9aa1ae; --line:#262a33; --accent:#7c8cff; --accent2:#5b6cf0; }
   * { box-sizing:border-box; }
   body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: radial-gradient(1200px 600px at 70% -10%, #23284a 0%, transparent 60%), var(--bg); color:var(--fg); min-height:100vh; }
-  header { display:flex; align-items:center; gap:12px; padding:18px 28px; max-width:1100px; margin:0 auto; }
+  header { display:flex; align-items:center; gap:12px; padding:18px 28px; max-width:1100px; margin:0 auto; flex-wrap:wrap; }
   header img { width:34px; height:34px; }
   header b { font-size:18px; } header .sp { flex:1; }
-  header a, .lang { color:var(--muted); text-decoration:none; font-size:14px; margin-left:18px; background:none; border:none; cursor:pointer; }
+  header a, .lang { color:var(--muted); text-decoration:none; font-size:14px; margin-left:18px; background:none; border:none; cursor:pointer; white-space:nowrap; }
   header a:hover, .lang:hover { color:var(--fg); }
   main { max-width:1100px; margin:0 auto; padding:48px 28px 24px; }
   .hero { display:grid; grid-template-columns: 1.2fr .8fr; gap:40px; align-items:center; }
@@ -36,7 +36,12 @@
   footer { max-width:1100px; margin:40px auto 0; padding:22px 28px 36px; color:var(--muted); font-size:13px; border-top:1px solid var(--line); display:flex; gap:18px; flex-wrap:wrap; }
   footer a { color:var(--muted); }
   [data-en] { display:none; } html[lang=en] [data-zh] { display:none; } html[lang=en] [data-en] { display:revert; }
-  @media (max-width: 820px) { .hero { grid-template-columns:1fr; } .cards { grid-template-columns:1fr; } h1 { font-size:38px; } .logo-big { max-width:200px; } }
+  @media (max-width: 820px) {
+    header { padding:14px 16px; gap:10px 14px; }
+    header .sp { display:none; }
+    header a, .lang { margin-left:0; }
+    .hero { grid-template-columns:1fr; } .cards { grid-template-columns:1fr; } h1 { font-size:38px; } .logo-big { max-width:200px; }
+  }
 </style>
 </head>
 <body>
@@ -46,6 +51,7 @@
   <span class="sp"></span>
   <a href="trade/"><span data-zh>交易</span><span data-en>Trade</span></a>
   <a href="p2p/"><span data-zh>P2P</span><span data-en>P2P</span></a>
+  <a href="safe/"><span data-zh>多签</span><span data-en>Safe</span></a>
   <a href="docs/"><span data-zh>开发者文档</span><span data-en>Docs</span></a>
   <a href="test-dapp/"><span data-zh>dApp 测试页</span><span data-en>Test dApp</span></a>
   <a href="https://github.com/CubWallet/cubwallet-extension">GitHub</a>
@@ -81,6 +87,12 @@
       <p data-zh>法币 P2P:浏览广告、下单和查看订单。页面不保存私钥,操作交给小熊钱包确认和签名。</p>
       <p data-en>Fiat P2P: browse ads, place orders and track them. The page never holds keys; CubWallet confirms and signs.</p>
       <div class="go">p2p/ →</div>
+    </a>
+    <a class="card" href="safe/">
+      <h3>CubWallet Safe</h3>
+      <p data-zh>链下多签协作:构造交易、收集签名。页面不保存私钥,成员用小熊钱包按原交易字节补签。</p>
+      <p data-en>Off-chain multisig: build transactions and collect signatures. The page never holds keys; members sign the original bytes in CubWallet.</p>
+      <div class="go">safe/ →</div>
     </a>
     <a class="card" href="test-dapp/">
       <h3><span data-zh>dApp 测试页</span><span data-en>Test dApp</span></h3>

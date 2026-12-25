@@ -3,7 +3,6 @@ name: Deploy cubwallet.github.io
 # The site = this repo's landing page (site/) + builds from the public extension repo:
 #   /            landing page (site/)
 #   /trade/      CubWallet Trade   (CubWallet/cubwallet-extension: apps/trade, built with TRADE_BASE=/trade/)
-#   /p2p/        CubWallet P2P     (CubWallet/cubwallet-extension: apps/p2p, built with P2P_BASE=/p2p/)
 #   /safe/       CubWallet Safe    (CubWallet/cubwallet-extension: apps/safe, built with SAFE_BASE=/safe/)
 #   /manage/     CubWallet Manage  (CubWallet/cubwallet-extension: apps/manage, built with MANAGE_BASE=/manage/)
 #   /test-dapp/  dApp test page    (CubWallet/cubwallet-extension: examples/dapp-test)
@@ -80,11 +79,6 @@ jobs:
           npm run trade:build
         env:
           TRADE_BASE: /trade/
-      - name: Build CubWallet P2P (served at /p2p/)
-        working-directory: ext
-        run: npm run p2p:build
-        env:
-          P2P_BASE: /p2p/
       - name: Build CubWallet Safe (served at /safe/)
         working-directory: ext
         run: |
@@ -114,11 +108,10 @@ jobs:
           fi
       - name: Assemble site
         run: |
-          mkdir -p _site/trade _site/p2p _site/safe _site/manage _site/test-dapp _site/docs
+          mkdir -p _site/trade _site/safe _site/manage _site/test-dapp _site/docs
           cp -r site/. _site/
           cp -r ext/examples/dapp-test/. _site/test-dapp/
           cp -r ext/apps/trade/dist/. _site/trade/
-          cp -r ext/apps/p2p/dist/. _site/p2p/
           if [ -d ext/apps/safe/dist ]; then cp -r ext/apps/safe/dist/. _site/safe/; fi
           if [ -d ext/apps/manage/dist ]; then cp -r ext/apps/manage/dist/. _site/manage/; fi
           if [ -d ext/docs-dist ]; then cp -r ext/docs-dist/. _site/docs/; fi
